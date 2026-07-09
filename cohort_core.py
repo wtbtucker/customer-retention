@@ -49,6 +49,8 @@ class CohortResult:
     customers: pd.DataFrame
     cohort_counts: pd.DataFrame
     cohort_percentages: pd.DataFrame
+    cohort_counts_by_store: pd.DataFrame
+    cohort_percentages_by_store: pd.DataFrame
     excluded_line_items: int
 
 
@@ -220,6 +222,7 @@ def build_cohort_analysis(raw_sales: pd.DataFrame, files_loaded: list[str] | Non
         .reset_index()
     )
 
+    # Remove returns, exchanges with net sales greater than 0 are retained
     purchases = transactions[transactions["transaction_net_sales"] > 0].copy()
     purchases = purchases.sort_values(
         ["customer_id", "Date", "Ticket", "Store"],
@@ -229,8 +232,8 @@ def build_cohort_analysis(raw_sales: pd.DataFrame, files_loaded: list[str] | Non
     purchases["purchase_month"] = purchases["Date"].dt.to_period("M")
 
     first_purchases = (
-        purchases[purchases["purchase_number"] == 1][["customer_id", "Date", "purchase_month"]]
-        .rename(columns={"Date": "first_purchase_date", "purchase_month": "cohort_month"})
+        purchases[purchases["purchase_number"] == 1][["customer_id", "Date", "Store", "purchase_month"]]
+        .rename(columns={"Date": "first_purchase_date", "purchase_month": "cohort_month", "Store": "acquisition_store"})
     )
 
     second_purchases = (
@@ -247,33 +250,13 @@ def build_cohort_analysis(raw_sales: pd.DataFrame, files_loaded: list[str] | Non
     )
     customers["months_to_second_purchase"] = customers["months_to_second_purchase"].astype("Int64")
 
-    cohort_sizes = customers.groupby("cohort_month").size().rename("cohort_size")
-    second_purchase_counts = (
-        customers[customers["months_to_second_purchase"].notna()]
-        .groupby(["cohort_month", "months_to_second_purchase"])
-        .size()
-        .unstack(fill_value=0)
-    )
-
     max_month = customers["months_to_second_purchase"].max()
     max_month = 0 if pd.isna(max_month) else int(max_month)
 
-    second_purchase_counts = second_purchase_counts.reindex(cohort_sizes.index, fill_value=0)
-    second_purchase_counts = second_purchase_counts.reindex(columns=range(max_month + 1), fill_value=0)
-    second_purchase_counts.columns = [f"month_{month}" for month in second_purchase_counts.columns]
-
-    cohort_counts = cohort_sizes.to_frame().join(second_purchase_counts)
-    cohort_counts = cohort_counts.rename_axis("cohort_month").reset_index()
-    cohort_counts["cohort_month"] = cohort_counts["cohort_month"].astype(str)
-
-    month_columns = get_month_columns(cohort_counts)
-    cohort_percentages = cohort_counts.copy()
-    cohort_percentages[month_columns] = (
-        cohort_percentages[month_columns]
-        .div(cohort_percentages["cohort_size"], axis=0)
-        .mul(100)
-        .round(2)
-    )
+    cohort_counts = build_cohort_count_table(customers, ["cohort_month"], max_month)
+    cohort_percentages = build_cohort_percentage_table(cohort_counts)
+    cohort_counts_by_store = build_cohort_count_table(customers, ["cohort_month", "acquisition_store"], max_month)
+    cohort_percentages_by_store = build_cohort_percentage_table(cohort_counts_by_store)
 
     return CohortResult(
         files_loaded=files_loaded or [],
@@ -284,8 +267,45 @@ def build_cohort_analysis(raw_sales: pd.DataFrame, files_loaded: list[str] | Non
         customers=customers,
         cohort_counts=cohort_counts,
         cohort_percentages=cohort_percentages,
+        cohort_counts_by_store=cohort_counts_by_store,
+        cohort_percentages_by_store=cohort_percentages_by_store,
         excluded_line_items=excluded_line_items,
     )
+
+
+def build_cohort_count_table(customers: pd.DataFrame, group_columns: list[str], max_month: int) -> pd.DataFrame:
+    cohort_sizes = customers.groupby(group_columns, dropna=False).size().rename("cohort_size")
+    second_purchase_counts = (
+        customers[customers["months_to_second_purchase"].notna()]
+        .groupby(group_columns + ["months_to_second_purchase"], dropna=False)
+        .size()
+        .unstack(fill_value=0)
+    )
+
+    second_purchase_counts = second_purchase_counts.reindex(cohort_sizes.index, fill_value=0)
+    second_purchase_counts = second_purchase_counts.reindex(columns=range(max_month + 1), fill_value=0)
+    second_purchase_counts.columns = [f"month_{month}" for month in second_purchase_counts.columns]
+
+    cohort_counts = cohort_sizes.to_frame().join(second_purchase_counts)
+    cohort_counts = cohort_counts.rename_axis(group_columns).reset_index()
+    cohort_counts["cohort_month"] = cohort_counts["cohort_month"].astype(str)
+
+    if "acquisition_store" in cohort_counts.columns:
+        cohort_counts["acquisition_store"] = cohort_counts["acquisition_store"].astype(str)
+
+    return cohort_counts
+
+
+def build_cohort_percentage_table(cohort_counts: pd.DataFrame) -> pd.DataFrame:
+    month_columns = get_month_columns(cohort_counts)
+    cohort_percentages = cohort_counts.copy()
+    cohort_percentages[month_columns] = (
+        cohort_percentages[month_columns]
+        .div(cohort_percentages["cohort_size"], axis=0)
+        .mul(100)
+        .round(2)
+    )
+    return cohort_percentages
 
 
 def get_month_columns(dataframe: pd.DataFrame) -> list[str]:

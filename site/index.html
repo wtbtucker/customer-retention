@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Second Purchase Cohorts</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="assets/app.css">
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand-block">
+          <p class="eyebrow">Customer Retention</p>
+          <h1>Second Purchase Cohorts</h1>
+        </div>
+
+        <section class="control-section">
+          <h2>Filters</h2>
+          <label for="storeFilter">Acquisition store</label>
+          <select id="storeFilter">
+            <option value="">All stores</option>
+          </select>
+
+          <label for="startCohort">Start cohort</label>
+          <input id="startCohort" type="month">
+
+          <label for="endCohort">End cohort</label>
+          <input id="endCohort" type="month">
+
+          <label for="minCohortSize">Minimum cohort size</label>
+          <input id="minCohortSize" type="number" min="0" step="100" value="0">
+
+          <label for="monthsToShow">Months since first purchase</label>
+          <div class="range-row">
+            <input id="monthsToShow" type="range" min="0" max="12" step="1" value="12">
+            <output id="monthsToShowValue" for="monthsToShow">12</output>
+          </div>
+
+          <label for="recentCohorts">Recent cohorts in line chart</label>
+          <div class="range-row">
+            <input id="recentCohorts" type="range" min="1" max="12" step="1" value="12">
+            <output id="recentCohortsValue" for="recentCohorts">12</output>
+          </div>
+        </section>
+
+        <section class="control-section">
+          <h2>Data</h2>
+          <div id="metadataSummary" class="metadata-summary"></div>
+        </section>
+      </aside>
+
+      <main class="main-content">
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">RICS Purchase Details</p>
+            <h2>Second Purchase Cohort Analysis</h2>
+          </div>
+          <button id="downloadTable" type="button" class="download-button">Download CSV</button>
+        </header>
+
+        <div id="status" class="status" role="status">Loading cohort data...</div>
+
+        <section class="metrics-grid" aria-label="Summary metrics">
+          <div class="metric"><span>Files</span><strong id="metricFiles">-</strong></div>
+          <div class="metric"><span>Line items</span><strong id="metricLineItems">-</strong></div>
+          <div class="metric"><span>Excluded lines</span><strong id="metricExcluded">-</strong></div>
+          <div class="metric"><span>Transactions</span><strong id="metricTransactions">-</strong></div>
+          <div class="metric"><span>Customers</span><strong id="metricCustomers">-</strong></div>
+          <div class="metric"><span>Second purchase</span><strong id="metricSecondPurchase">-</strong></div>
+        </section>
+
+        <section class="split-grid">
+          <div class="chart-section">
+            <div class="section-header">
+              <h3>Cumulative Rate</h3>
+            </div>
+            <div id="cumulativeChart" class="chart"></div>
+          </div>
+
+          <div class="chart-section">
+            <div class="section-header">
+              <h3>Average Monthly Rate</h3>
+            </div>
+            <div id="meanChart" class="chart"></div>
+          </div>
+        </section>
+
+        <section class="chart-section">
+          <div class="section-header">
+            <h3>Cohort Size</h3>
+          </div>
+          <div id="cohortSizeChart" class="chart"></div>
+        </section>
+
+        <section class="table-section">
+          <div class="table-toolbar">
+            <div class="tab-list" role="tablist" aria-label="Table views">
+              <button class="tab-button active" type="button" data-table="rates">Cohort Rates</button>
+              <button class="tab-button" type="button" data-table="counts">Cohort Counts</button>
+              <button class="tab-button" type="button" data-table="mean">Mean Rates</button>
+              <button class="tab-button" type="button" data-table="files">Files</button>
+            </div>
+          </div>
+          <div id="tableTitle" class="table-title">Cohort Rates</div>
+          <div class="table-wrap">
+            <table id="dataTable"></table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="assets/app.js"></script>
+  </body>
+</html>
