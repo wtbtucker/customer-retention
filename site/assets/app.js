@@ -36,7 +36,6 @@ const elements = {
   recentCohorts: document.querySelector("#recentCohorts"),
   recentCohortsValue: document.querySelector("#recentCohortsValue"),
   metadataSummary: document.querySelector("#metadataSummary"),
-  metricFiles: document.querySelector("#metricFiles"),
   metricLineItems: document.querySelector("#metricLineItems"),
   metricExcluded: document.querySelector("#metricExcluded"),
   metricTransactions: document.querySelector("#metricTransactions"),
@@ -219,6 +218,9 @@ function computeMeanRates(rateRows, monthsToShow) {
 }
 
 function updateMetric(idElement, value) {
+  if (!idElement) {
+    return;
+  }
   idElement.textContent = value;
 }
 
@@ -227,8 +229,6 @@ function renderMetrics(filteredCounts, activeLabel, activeCohortCount) {
   const customers = filteredCounts.reduce((total, row) => total + (Number(row.cohort_size) || 0), 0);
   const secondPurchases = secondPurchaseCount(filteredCounts);
   const secondPurchaseRate = customers ? (secondPurchases / customers) * 100 : 0;
-
-  updateMetric(elements.metricFiles, formatInteger.format(metadata.file_count || metadata.files_loaded?.length || 0));
   updateMetric(elements.metricLineItems, formatInteger.format(metadata.raw_line_items || 0));
   updateMetric(elements.metricExcluded, formatInteger.format(metadata.excluded_line_items || 0));
   updateMetric(elements.metricTransactions, formatInteger.format(metadata.transaction_count || 0));

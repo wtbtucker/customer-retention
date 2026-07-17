@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Access Restricted</title>
+    <style>
+      :root {
+        --ms-magenta: #F0136B;
+        --ms-dark-gray: #3E3E3E;
+        --ms-gray-medium: #6D6E70;
+        --ms-gray-light: #CCCCCC;
+        --ms-white: #FFFFFF;
+        --ms-pearl: #F6F4EA;
+        --ms-yellow: #FFF300;
+        --ms-black: #000000;
+        --ms-green: #00672F;
+        --ms-blue-light: #00AFF0;
+        --ms-blue-dark: #000861;
+        --ms-orange: #F57E18;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-height: 100vh;
+        margin: 0;
+        color: var(--ms-black);
+        background: var(--ms-pearl);
+        font-family: "Schengen A", "Inter", Arial, sans-serif;
+        line-height: 1.45;
+      }
+
+      main {
+        display: grid;
+        min-height: 100vh;
+        place-items: center;
+        padding: 28px;
+      }
+
+      .panel {
+        width: min(100%, 720px);
+        padding: clamp(28px, 6vw, 56px);
+        background: var(--ms-white);
+        border: 2px solid var(--ms-black);
+      }
+
+      .eyebrow {
+        margin: 0 0 12px;
+        color: var(--ms-magenta);
+        font-size: 0.78rem;
+        font-weight: 900;
+        letter-spacing: 0;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        color: var(--ms-black);
+        font-family: "Material", "Besley", Georgia, serif;
+        font-size: clamp(2.4rem, 8vw, 5.5rem);
+        line-height: 0.95;
+      }
+
+      .rule {
+        width: 100%;
+        height: 12px;
+        margin: 24px 0;
+        background: var(--ms-yellow);
+        border: 1px solid var(--ms-black);
+      }
+
+      p {
+        max-width: 58ch;
+        margin: 0 0 14px;
+        color: var(--ms-dark-gray);
+        font-size: 1rem;
+      }
+
+      strong {
+        color: var(--ms-black);
+        font-weight: 900;
+      }
+
+      .code {
+        display: inline-block;
+        margin-top: 18px;
+        padding: 8px 10px;
+        color: var(--ms-white);
+        background: var(--ms-black);
+        font-size: 0.86rem;
+        font-weight: 900;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="panel" aria-labelledby="page-title">
+        <p class="eyebrow">403 Access Restricted</p>
+        <h1 id="page-title">Dashboard Access Is Limited</h1>
+        <div class="rule" aria-hidden="true"></div>
+        <p>
+          This dashboard is protected by an <strong>IP whitelist</strong>. Only approved network locations, such as trusted office or VPN IP addresses, are allowed to view it.
+        </p>
+        <p>
+          If you believe you should have access, connect through the approved network or contact <strong>Bill</strong> to request access for your current IP address.
+        </p>
+        <span class="code">HTTP 403</span>
+      </section>
+    </main>
+  </body>
+</html>
